@@ -76,47 +76,153 @@
   <button class="back-icon" onclick="window.location.href='/'"></button> 
 
   <div class="favorites-manager"> 
-    <!-- 批量操作栏 --> 
-    <div class="batch-actions"> 
-      <button id="select-all" class="btn">全选</button> 
-      <button id="invert-select" class="btn">反选</button> 
-      <span id="selected-count">已选择 0 项</span> 
+    <!-- 导航标签 -->
+    <div class="panel-nav" style="display: flex; overflow-x: auto; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;"> 
+        <div class="nav-item active" data-tab="varieties" style="padding: 0 12px; white-space: nowrap; cursor: pointer; color: #007bff; font-weight: bold;">自选品种</div> 
+        <div class="nav-item" data-tab="alias" style="padding: 0 12px; white-space: nowrap; cursor: pointer; color: #666;">定义名称</div> 
+        <div class="nav-item" data-tab="alert" style="padding: 0 12px; white-space: nowrap; cursor: pointer; color: #666;">告警内容</div> 
+        <div class="nav-item" data-tab="push" style="padding: 0 12px; white-space: nowrap; cursor: pointer; color: #666;">涨跌推送</div> 
+        <div class="nav-item" data-tab="time" style="padding: 0 12px; white-space: nowrap; cursor: pointer; color: #666;">时间设置</div> 
+        <div class="nav-item" data-tab="interface" style="padding: 0 12px; white-space: nowrap; cursor: pointer; color: #666;">数据接口</div>
+        <div class="nav-item" data-tab="wechat" style="padding: 0 12px; white-space: nowrap; cursor: pointer; color: #666;">企微接口</div> 
+    </div>
+
+    <!-- Tab 1: 自选品种 -->
+    <div class="tab-content active" id="tab-varieties">
+        <!-- 批量操作栏 --> 
+        <div class="batch-actions"> 
+        <button id="select-all" class="btn">全选</button> 
+        <button id="invert-select" class="btn">反选</button> 
+        <span id="selected-count">已选择 0 项</span> 
+        </div> 
+
+        <!-- 多选列表 --> 
+        <div class="checkbox-list"> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="core_gold_price" /> 
+            <span class="checkbox-label">天眼金价</span> 
+        </label> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="xau_usd" /> 
+            <span class="checkbox-label">伦敦金($)</span> 
+        </label> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="au_td" /> 
+            <span class="checkbox-label">黄金T+D</span> 
+        </label> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="au_9999" /> 
+            <span class="checkbox-label">黄金9999</span> 
+        </label> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="core_silver_price" /> 
+            <span class="checkbox-label">天眼银价</span> 
+        </label> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="ag_td" /> 
+            <span class="checkbox-label">白银T+D</span> 
+        </label> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="core_platinum_price" /> 
+            <span class="checkbox-label">天眼铂金</span> 
+        </label> 
+        <label class="checkbox-item"> 
+            <input type="checkbox" name="favorites" value="pt_td" /> 
+            <span class="checkbox-label">铂金T+D</span> 
+        </label> 
+        </div> 
+    </div>
+
+    <!-- Tab 2: 定义名称 -->
+    <div class="tab-content" id="tab-alias" style="display: none;">
+        <div class="content-header">
+            <h3>自定义品种别名</h3>
+            <p class="desc" style="color:#666;font-size:12px;margin:5px 0 15px;">修改品种在首页展示的名称，适配门店内部定价叫法</p>
+        </div>
+        <div class="alias-list" id="aliasList">
+            {% for alias in config.get('aliases', []) %}
+            <div class="alias-item" style="display:flex;align-items:center;margin-bottom:10px;gap:8px;">
+                <input type="text" class="alias-original" value="{{ alias.original }}" readonly style="width:100px;padding:8px;border:1px solid #ddd;border-radius:4px;background:#f5f5f5;">
+                <span class="alias-sep">→</span>
+                <input type="text" class="alias-display" value="{{ alias.display }}" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:4px;">
+                <button class="btn btn-danger del-alias" style="padding:8px;color:red;border:1px solid #ffcccc;background:#fff;">删除</button>
+            </div>
+            {% endfor %}
+            <!-- Template row for JS -->
+             <div class="alias-item template" style="display:none;align-items:center;margin-bottom:10px;gap:8px;">
+                <input type="text" class="alias-original" placeholder="原品种名称" style="width:100px;padding:8px;border:1px solid #ddd;border-radius:4px;">
+                <span class="alias-sep">→</span>
+                <input type="text" class="alias-display" placeholder="展示名称" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:4px;">
+                <button class="btn btn-danger del-alias" style="padding:8px;color:red;border:1px solid #ffcccc;background:#fff;">删除</button>
+            </div>
+        </div>
+        <button class="btn" id="addAlias" style="width:100%;margin-top:10px;border-style:dashed;">+ 新增别名行</button>
+    </div>
+
+    <!-- Tab 3: 告警内容 -->
+    <div class="tab-content" id="tab-alert" style="display: none;"> 
+        <div class="content-header"><h3>涨跌告警规则</h3><p style="color:#666;font-size:12px;">价格突破阈值时自动推送告警</p></div> 
+        <div class="alert-rule-item" style="margin-top:15px;"> 
+            <div class="rule-title" style="font-weight:bold;margin-bottom:10px;">黄金（天眼金价）</div> 
+            <div class="rule-inputs"> 
+                <div class="input-group" style="margin-bottom:10px;"><label style="display:block;margin-bottom:5px;">上涨告警阈值（≥）</label><div style="display:flex;align-items:center;"><input type="number" id="gold_upper" placeholder="例：1160" value="{{ config.get('alertThreshold', {}).get('gold_upper', '') }}" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:4px;"><span class="unit" style="margin-left:8px;">元/克</span></div></div> 
+                <div class="input-group"><label style="display:block;margin-bottom:5px;">下跌告警阈值（≤）</label><div style="display:flex;align-items:center;"><input type="number" id="gold_lower" placeholder="例：1130" value="{{ config.get('alertThreshold', {}).get('gold_lower', '') }}" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:4px;"><span class="unit" style="margin-left:8px;">元/克</span></div></div> 
+            </div> 
+        </div> 
+    </div>
+
+    <!-- Tab 4: 推送内容 -->
+    <div class="tab-content" id="tab-push" style="display: none;"> 
+        <div class="content-header"><h3>推送内容配置</h3><p style="color:#666;font-size:12px;">自定义告警推送文案模板</p></div> 
+        <div class="input-group" style="margin-top:15px;">
+            <textarea class="template-input" id="pushTemplate" rows="6" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:4px;">{{ config.get('pushTemplate', '【价格异动告警】{{品种名称}} 价格突破阈值！最新价：{{最新价}}') }}</textarea>
+        </div> 
     </div> 
 
-    <!-- 多选列表 --> 
-    <div class="checkbox-list"> 
-      <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="core_gold_price" /> 
-        <span class="checkbox-label">天眼金价</span> 
-      </label> 
-      <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="xau_usd" /> 
-        <span class="checkbox-label">伦敦金($)</span> 
-      </label> 
-      <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="au_td" /> 
-        <span class="checkbox-label">黄金T+D</span> 
-      </label> 
-       <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="au_9999" /> 
-        <span class="checkbox-label">黄金9999</span> 
-      </label> 
-      <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="core_silver_price" /> 
-        <span class="checkbox-label">天眼银价</span> 
-      </label> 
-      <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="ag_td" /> 
-        <span class="checkbox-label">白银T+D</span> 
-      </label> 
-       <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="core_platinum_price" /> 
-        <span class="checkbox-label">天眼铂金</span> 
-      </label> 
-       <label class="checkbox-item"> 
-        <input type="checkbox" name="favorites" value="pt_td" /> 
-        <span class="checkbox-label">铂金T+D</span> 
-      </label> 
+    <!-- Tab 5: 时间设置 -->
+    <div class="tab-content" id="tab-time" style="display: none;"> 
+        <div class="content-header"> 
+            <h3>抓取时间设置</h3> 
+            <p class="desc" style="color:#666;font-size:12px;">设置贵金属价格的自动抓取频率（仅交易日生效）</p> 
+        </div> 
+        <div class="time-setting" style="padding: 16px; background: #fafafa; border-radius: 8px; margin-top:15px;"> 
+            <div class="input-group" style="margin-bottom: 0;"> 
+                <label style="font-weight: 500; color: #1d2129; display:block; margin-bottom:8px;">抓取间隔（秒）</label> 
+                <input type="number" id="cronInput" 
+                        value="{{ config.get('cronSeconds', 30) }}" 
+                        placeholder="请输入抓取间隔（1-99999秒）" 
+                        style="width: 100%; padding: 10px 12px; border:1px solid #ddd; border-radius:4px;" 
+                        min="1" max="99999" maxlength="5" oninput="if(value.length>5)value=value.slice(0,5)"> 
+                <span style="display:block; margin-top: 8px; color: #86909c; font-size:12px;">秒/次（建议≥10秒，避免接口限流）</span> 
+            </div> 
+        </div> 
+    </div>
+
+    <!-- Tab 6: 数据接口 -->
+    <div class="tab-content" id="tab-interface" style="display: none;">
+        <div class="content-header">
+            <h3>数据接口配置</h3>
+            <p class="desc" style="color:#666;font-size:12px;">配置贵金属价格抓取的上游接口地址</p>
+        </div>
+        <div class="input-group" style="margin-top:15px;">
+            <label style="display:block;margin-bottom:5px;">接口地址（输入内容自动隐藏）</label>
+            <input type="password" id="apiUrlInput" value="{{ config.get('apiUrl', 'https://tsgold2.market.alicloudapi.com/shgold') }}" placeholder="请输入数据接口地址" style="width: 100%; padding: 12px; font-size: 14px; border:1px solid #ddd; border-radius:4px;">
+        </div>
+    </div>
+
+    <!-- Tab 7: 企微接口 -->
+    <div class="tab-content" id="tab-wechat" style="display: none;">
+        <div class="content-header">
+            <h3>企微接口配置</h3>
+            <p class="desc" style="color:#666;font-size:12px;">配置企业微信群机器人Webhook地址</p>
+        </div>
+        <div class="wechat-setting" style="min-height: 180px; padding: 10px 0;">
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label style="display:block;margin-bottom:5px;">Webhook地址（输入内容自动隐藏）</label>
+                <input type="password" id="webhookInput" value="{{ config.get('wechatWebhook', '') }}" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx" style="width: 100%; padding: 12px; font-size: 14px; border:1px solid #ddd; border-radius:4px;">
+            </div>
+            <button class="btn" id="testWebhookBtn" style="width:100%; border:1px solid #28a745; color:#28a745;">测试连通性</button>
+        </div>
     </div> 
 
     <!-- 操作按钮 --> 
