@@ -1,146 +1,101 @@
 <!DOCTYPE html> 
 <html lang="zh-CN"> 
 <head> 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>贵金属价格监控系统</title> 
-    <link rel="stylesheet" href="/static/css/style.css"> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"> 
+  <title>贵金属价格监控系统</title> 
+  <link rel="stylesheet" href="/static/css/style.css"> 
+  <style> 
+    /* 顶部导航栏样式 */ 
+    .top-nav { 
+      display: flex; 
+      background-color: #fff; 
+      border-bottom: 1px solid #eee; 
+      position: sticky; 
+      top: 0; 
+      z-index: 100; 
+      overflow-x: auto; 
+      -webkit-overflow-scrolling: touch; 
+    } 
+    .nav-item { 
+      flex: 0 0 auto; 
+      padding: 12px 16px; 
+      text-decoration: none; 
+      color: #666; 
+      font-size: 16px; 
+      white-space: nowrap; 
+      cursor: pointer;
+    } 
+    .nav-item.active { 
+      color: #007bff; 
+      border-bottom: 2px solid #007bff; 
+    } 
+    /* 设置图标样式 */ 
+    .settings-icon { 
+      position: fixed; 
+      top: 10px; 
+      right: 16px; 
+      width: 24px; 
+      height: 24px; 
+      background: url('https://img.icons8.com/ios-filled/50/000000/settings.png') no-repeat center; 
+      background-size: 100%; 
+      border: none; 
+      cursor: pointer; 
+      z-index: 101;
+    } 
+    /* Adjust container padding */
+    .container {
+        padding-top: 0;
+    }
+    .price-main {
+        padding-top: 10px;
+    }
+  </style> 
 </head> 
 <body> 
-    <div class="container"> 
-        <div class="price-main"> 
-            <div class="tab-header"> 
-                <div class="tab-item active" data-tab="self">自选</div> 
-                <div class="tab-item" data-tab="gold">黄金</div> 
-                <div class="tab-item" data-tab="silver">白银</div> 
-                <div class="tab-item" data-tab="platinum">铂金</div> 
-                <div class="tab-item" data-tab="store">金店</div>
-            </div> 
-            <div class="tab-content active" id="tab-self"> 
-                <table class="price-table"> 
-                    <thead><tr><th>名称</th><th>最新价</th><th>涨跌幅</th></tr></thead> 
-                    <tbody id="self-price-body"> 
-                        <tr><td>天眼金价<br><span class="code">AUS</span></td><td class="price">--</td><td class="change">--</td></tr> 
-                        <tr><td>伦敦金($)<br><span class="code">XAUUSD</span></td><td class="price">--</td><td class="change">--</td></tr> 
-                        <tr><td>天眼铂金<br><span class="code">PTS</span></td><td class="price">540.15</td><td class="change rise">+0.00%</td></tr> 
-                    </tbody> 
-                </table> 
-                <div class="tab-content" id="tab-store">
-                    <table class="price-table">
-                        <thead>
-                            <tr>
-                                <th>金店名称</th>
-                                <th>黄金价格</th>
-                                <th>更新时间</th>
-                            </tr>
-                        </thead>
-                        <tbody id="store-price-body">
-                            <!-- JS rendered content -->
-                        </tbody>
-                    </table>
-                </div>
-            </div> 
-        </div> 
-        <div class="setting-trigger"><button class="setting-btn" id="settingBtn">⚙ 设置</button></div> 
-    </div> 
+  <!-- 顶部导航栏 --> 
+  <div class="top-nav tab-header"> 
+    <div class="nav-item active tab-item" data-tab="self">自选</div> 
+    <div class="nav-item tab-item" data-tab="gold">黄金</div> 
+    <div class="nav-item tab-item" data-tab="silver">白银</div> 
+    <div class="nav-item tab-item" data-tab="platinum">铂金</div> 
+    <div class="nav-item tab-item" data-tab="store">金店</div> 
+  </div> 
 
-    <div class="setting-panel" id="settingPanel"> 
-        <div class="panel-header"><h2>系统设置</h2><button class="close-btn" id="closeSettingBtn">×</button></div> 
-        <div class="panel-body"> 
-            <div class="panel-nav"> 
-                <div class="nav-item active" data-tab="varieties">自选品种</div> 
-                <div class="nav-item" data-tab="alias">定义名称</div> 
-                <div class="nav-item" data-tab="alert">告警内容</div> 
-                <div class="nav-item" data-tab="push">涨跌推送</div> 
-                <div class="nav-item" data-tab="time">时间设置</div> 
-                <div class="nav-item" data-tab="interface">数据接口</div>
-                <div class="nav-item" data-tab="wechat">企微接口</div> 
-            </div> 
-            <div class="panel-content"> 
-                <div class="tab-content active" id="tab-varieties"> 
-                    <div class="content-header"><h3>自选品种管理</h3><p>勾选品种将在首页「自选」标签展示</p></div> 
-                    <div class="varieties-list"> 
-                        <div class="variety-item"><input type="checkbox" id="var_aus" name="varieties" value="天眼金价" checked><label for="var_aus">天眼金价（AUS）</label></div> 
-                        <div class="variety-item"><input type="checkbox" id="var_xauusd" name="varieties" value="伦敦金($)" checked><label for="var_xauusd">伦敦金($)</label></div> 
-                    </div> 
-                </div> 
-                <div class="tab-content" id="tab-alias">
-                    <div class="content-header">
-                        <h3>自定义品种别名</h3>
-                        <p class="desc">修改品种在首页展示的名称，适配门店内部定价叫法</p>
-                    </div>
-                    <div class="alias-list" id="aliasList">
-                        <div class="alias-item">
-                            <input type="text" class="alias-original" placeholder="原品种名称" value="天眼金价" readonly>
-                            <span class="alias-sep">→</span>
-                            <input type="text" class="alias-display" placeholder="展示名称" value="黄金">
-                            <button class="btn-small btn-danger del-alias">删除</button>
-                        </div>
-                    </div>
-                    <button class="btn-small btn-outline" id="addAlias">+ 新增别名行</button>
-                </div>
-                <div class="tab-content" id="tab-alert"> 
-                    <div class="content-header"><h3>涨跌告警规则</h3><p>价格突破阈值时自动推送告警</p></div> 
-                    <div class="alert-rule-item"> 
-                        <div class="rule-title">黄金（天眼金价）</div> 
-                        <div class="rule-inputs"> 
-                            <div class="input-group"><label>上涨告警阈值（≥）</label><input type="number" id="gold_upper" placeholder="例：1160"><span class="unit">元/克</span></div> 
-                            <div class="input-group"><label>下跌告警阈值（≤）</label><input type="number" id="gold_lower" placeholder="例：1130"><span class="unit">元/克</span></div> 
-                        </div> 
-                    </div> 
-                </div> 
-                <div class="tab-content" id="tab-push"> 
-                    <div class="content-header"><h3>推送内容配置</h3><p>自定义告警推送文案模板</p></div> 
-                    <div class="input-group"><textarea class="template-input" rows="4">【价格异动告警】{{品种名称}} 价格突破阈值！最新价：{{最新价}}</textarea></div> 
-                </div> 
-                <div class="tab-content" id="tab-time"> 
-                    <div class="content-header"> 
-                        <h3>抓取时间设置</h3> 
-                        <p class="desc">设置贵金属价格的自动抓取频率（仅交易日生效）</p> 
-                    </div> 
-                    <div class="time-setting" style="padding: 16px; background: #fafafa; border-radius: 8px;"> 
-                        <div class="input-group" style="margin-bottom: 0;"> 
-                            <label style="font-weight: 500; color: #1d2129;">抓取间隔（秒）</label> 
-                            <!-- 仅允许数字输入，最大长度5位，默认值30 --> 
-                            <input type="number" id="cronInput" 
-                                   value="30" 
-                                   placeholder="请输入抓取间隔（1-99999秒）" 
-                                   style="width: 100%; max-width: 200px; padding: 10px 12px;" 
-                                   min="1" max="99999" maxlength="5" oninput="if(value.length>5)value=value.slice(0,5)"> 
-                            <span style="margin-left: 12px; color: #86909c;">秒/次（建议≥10秒，避免接口限流）</span> 
-                        </div> 
-                    </div> 
-                </div>
-                <div class="tab-content" id="tab-interface">
-                    <div class="content-header">
-                        <h3>数据接口配置</h3>
-                        <p class="desc">配置贵金属价格抓取的上游接口地址（修改后需重启定时任务生效）</p>
-                    </div>
-                    <div class="input-group">
-                        <label>接口地址（输入内容自动隐藏）</label>
-                        <input type="password" id="apiUrlInput" value="{{ config.get('apiUrl', 'https://tsgold2.market.alicloudapi.com/shgold') }}" placeholder="请输入数据接口地址" autocomplete="new-password" style="width: 100%; padding: 12px; font-size: 14px;">
-                    </div>
-                </div>
-                <div class="tab-content" id="tab-wechat">
-                    <div class="content-header">
-                        <h3>企微接口配置</h3>
-                        <p class="desc">配置企业微信群机器人Webhook地址，用于接收告警推送消息</p>
-                    </div>
-                    <div class="wechat-setting" style="min-height: 180px; padding: 10px 0;">
-                        <div class="input-group" style="margin-bottom: 20px;">
-                            <label>Webhook地址（输入内容自动隐藏）</label>
-                            <input type="password" id="webhookInput" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx" style="width: 100%; padding: 12px; font-size: 14px;" autocomplete="new-password">
-                        </div>
-                        <button class="btn-small btn-outline" id="testWebhookBtn">测试连通性</button>
-                    </div>
-                </div> 
-            </div> 
-        </div> 
-        <div class="panel-footer"> 
-            <button class="btn-primary btn-large" id="saveConfigBtn">保存所有配置</button> 
-            <button class="btn-success btn-large" id="testPushBtn">测试推送</button> 
-        </div> 
-    </div> 
-    <script src="/static/js/main.js"></script> 
+  <!-- 设置图标（仅显示图片） --> 
+  <button class="settings-icon" onclick="window.location.href='/settings'"></button> 
+
+  <div class="container"> 
+      <div class="price-main"> 
+          <!-- Tab content containers -->
+          <div class="tab-content active" id="tab-self"> 
+              <table class="price-table"> 
+                  <thead><tr><th>名称</th><th>最新价</th><th>涨跌幅</th></tr></thead> 
+                  <tbody id="self-price-body"> 
+                      <tr><td colspan="3" style="text-align:center;color:#999;padding:20px;">加载中...</td></tr> 
+                  </tbody> 
+              </table> 
+          </div> 
+          <div class="tab-content" id="tab-gold"><div id="gold-price-body"></div></div>
+          <div class="tab-content" id="tab-silver"><div id="silver-price-body"></div></div>
+          <div class="tab-content" id="tab-platinum"><div id="platinum-price-body"></div></div>
+          <div class="tab-content" id="tab-store">
+              <table class="price-table">
+                  <thead>
+                      <tr>
+                          <th>金店名称</th>
+                          <th>黄金价格</th>
+                          <th>更新时间</th>
+                      </tr>
+                  </thead>
+                  <tbody id="store-price-body">
+                      <!-- JS rendered content -->
+                  </tbody>
+              </table>
+          </div>
+      </div> 
+  </div> 
+
+  <script src="/static/js/main.js"></script> 
 </body> 
 </html>

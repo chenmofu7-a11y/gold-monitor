@@ -44,6 +44,13 @@ def index():
         config = json.load(f)
     return render_template("index.html", config=config)
 
+@app.route("/settings")
+def settings():
+    """Settings Page"""
+    with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+        config = json.load(f)
+    return render_template("settings.html", config=config)
+
 @app.route("/save-config", methods=["POST"])
 def save_config():
     """保存配置"""

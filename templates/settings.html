@@ -1,0 +1,226 @@
+<!DOCTYPE html> 
+<html lang="zh-CN"> 
+<head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>设置 - 贵金属监控系统</title> 
+  <style> 
+    /* 返回图标 */ 
+    .back-icon { 
+      position: fixed; 
+      top: 16px; 
+      left: 16px; 
+      width: 24px; 
+      height: 24px; 
+      background: url('https://img.icons8.com/ios-filled/50/000000/back.png') no-repeat center; 
+      background-size: 100%; 
+      border: none; 
+      cursor: pointer; 
+    } 
+    .favorites-manager { 
+      max-width: 100%; 
+      padding: 60px 16px 16px; /* 预留图标空间 */ 
+    } 
+    .batch-actions { 
+      display: flex; 
+      gap: 12px; 
+      margin-bottom: 16px; 
+      padding: 8px 0; 
+    } 
+    .btn { 
+      padding: 8px 16px; 
+      border: 1px solid #ddd; 
+      border-radius: 4px; 
+      background: #fff; 
+      cursor: pointer; 
+      font-size: 14px; 
+    } 
+    .btn.primary { 
+      background: #007bff; 
+      color: #fff; 
+      border-color: #007bff; 
+    } 
+    .checkbox-list { 
+      margin-bottom: 20px; 
+    } 
+    .checkbox-item { 
+      display: flex; 
+      align-items: center; 
+      padding: 12px 0; 
+      border-bottom: 1px solid #eee; 
+      cursor: pointer; 
+      transition: background 0.2s; 
+    } 
+    .checkbox-item:hover { 
+      background: #f8f9fa; 
+    } 
+    .checkbox-item input[type="checkbox"] { 
+      width: 20px; 
+      height: 20px; 
+      margin-right: 12px; 
+      accent-color: #007bff; 
+    } 
+    .checkbox-label { 
+      font-size: 16px; 
+      color: #333; 
+    } 
+    .action-buttons { 
+      display: flex; 
+      gap: 12px; 
+      justify-content: flex-end; 
+    } 
+  </style> 
+</head> 
+<body> 
+  <!-- 返回图标（仅显示图片） --> 
+  <button class="back-icon" onclick="window.location.href='/'"></button> 
+
+  <div class="favorites-manager"> 
+    <!-- 批量操作栏 --> 
+    <div class="batch-actions"> 
+      <button id="select-all" class="btn">全选</button> 
+      <button id="invert-select" class="btn">反选</button> 
+      <span id="selected-count">已选择 0 项</span> 
+    </div> 
+
+    <!-- 多选列表 --> 
+    <div class="checkbox-list"> 
+      <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="core_gold_price" /> 
+        <span class="checkbox-label">天眼金价</span> 
+      </label> 
+      <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="xau_usd" /> 
+        <span class="checkbox-label">伦敦金($)</span> 
+      </label> 
+      <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="au_td" /> 
+        <span class="checkbox-label">黄金T+D</span> 
+      </label> 
+       <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="au_9999" /> 
+        <span class="checkbox-label">黄金9999</span> 
+      </label> 
+      <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="core_silver_price" /> 
+        <span class="checkbox-label">天眼银价</span> 
+      </label> 
+      <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="ag_td" /> 
+        <span class="checkbox-label">白银T+D</span> 
+      </label> 
+       <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="core_platinum_price" /> 
+        <span class="checkbox-label">天眼铂金</span> 
+      </label> 
+       <label class="checkbox-item"> 
+        <input type="checkbox" name="favorites" value="pt_td" /> 
+        <span class="checkbox-label">铂金T+D</span> 
+      </label> 
+    </div> 
+
+    <!-- 操作按钮 --> 
+    <div class="action-buttons"> 
+      <button id="save-favorites" class="btn primary">保存所有配置</button> 
+      <button id="cancel-favorites" class="btn">取消</button> 
+    </div> 
+  </div> 
+
+  <script> 
+    // Global State
+    let uid = localStorage.getItem('gold_monitor_uid');
+    if (!uid) {
+        uid = 'user_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('gold_monitor_uid', uid);
+    }
+
+    // Load favorites
+    fetch(`/api/favorites?uid=${uid}`)
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                const favorites = data.data.map(item => item.goods_id);
+                document.querySelectorAll('input[name="favorites"]').forEach(cb => {
+                    if (favorites.includes(cb.value)) {
+                        cb.checked = true;
+                    }
+                });
+                updateSelectedCount();
+            }
+        });
+
+    // 全选 
+    document.getElementById('select-all').addEventListener('click', () => { 
+      document.querySelectorAll('input[name="favorites"]').forEach(cb => cb.checked = true); 
+      updateSelectedCount(); 
+    }); 
+
+    // 反选 
+    document.getElementById('invert-select').addEventListener('click', () => { 
+      document.querySelectorAll('input[name="favorites"]').forEach(cb => cb.checked = !cb.checked); 
+      updateSelectedCount(); 
+    }); 
+
+    // 更新已选数量 
+    function updateSelectedCount() { 
+      const count = document.querySelectorAll('input[name="favorites"]:checked').length; 
+      document.getElementById('selected-count').textContent = `已选择 ${count} 项`; 
+    } 
+
+    // 保存（静默保存，取消弹窗提示） 
+    document.getElementById('save-favorites').addEventListener('click', async () => { 
+      const selectedCheckboxes = document.querySelectorAll('input[name="favorites"]');
+      
+      // We need to handle additions and deletions based on current state vs checked state
+      // For simplicity in this bulk operation, we can iterate and update
+      // A better backend API would support bulk update, but we reuse existing add/delete for now or loop
+      
+      // However, the prompt implies a simple "save configuration". 
+      // Let's implement a robust sync: 
+      // 1. Get current checked items.
+      // 2. We can call a new bulk endpoint if we had one, or loop through all.
+      
+      // Since we don't have a bulk replace endpoint in web_server.py (only add/delete/reorder),
+      // we will iterate. To avoid race conditions, a bulk endpoint is better, but let's stick to existing APIs for safety or loop.
+      
+      // Strategy: 
+      // For each checkbox:
+      // If checked: call add
+      // If unchecked: call delete
+      
+      const promises = [];
+      selectedCheckboxes.forEach(cb => {
+          const goodsId = cb.value;
+          const goodsName = cb.nextElementSibling.textContent;
+          
+          if (cb.checked) {
+              promises.push(fetch('/api/favorites/add', {
+                  method: 'POST',
+                  headers: {'Content-Type': 'application/json'},
+                  body: JSON.stringify({ uid: uid, goods_id: goodsId, goods_name: goodsName })
+              }));
+          } else {
+               promises.push(fetch('/api/favorites/delete', {
+                  method: 'POST',
+                  headers: {'Content-Type': 'application/json'},
+                  body: JSON.stringify({ uid: uid, goods_id: goodsId })
+              }));
+          }
+      });
+      
+      await Promise.all(promises);
+
+      // 取消alert提示，直接跳转首页 
+      window.location.href = '/'; 
+    }); 
+
+    // 取消 
+    document.getElementById('cancel-favorites').addEventListener('click', () => { 
+      window.location.href = '/'; 
+    }); 
+
+    // 初始化计数 
+    updateSelectedCount(); 
+  </script> 
+</body> 
+</html>
