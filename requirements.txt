@@ -1,7 +1,7 @@
 requests
 python-dotenv
-flask
+Flask>=2.0.0
 apscheduler
-werkzeug==2.2.3
+Werkzeug>=2.3.0
 supabase
-gunicorn
+gunicorn>=20.1.0
