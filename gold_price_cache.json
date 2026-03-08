@@ -1,0 +1,12 @@
+{
+  "update_time": "2026-03-09 00:18:36",
+  "price_data": {
+    "core_gold_price": "1149.00",
+    "gold_sale": "1149.00",
+    "gold_buy": "1140.00",
+    "core_platinum_price": "540.15",
+    "core_silver_price": "接口暂未提供白银数据",
+    "silver_sale": "接口暂未提供白银数据",
+    "core_palladium_price": "接口暂未提供钯金数据"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "wechatWebhook": "",
+  "apiUrl": "https://tsgold2.market.alicloudapi.com/shgold",
+  "cronSeconds": "30",
+  "cronExpression": "*/30 * * * * *",
+  "aliases": [
+    {
+      "original": "天眼金价",
+      "display": "黄金"
+    }
+  ],
+  "alertThreshold": {
+    "gold_upper": "",
+    "gold_lower": ""
+  },
+  "pushTemplate": "【价格异动告警】 价格突破阈值！最新价："
+}

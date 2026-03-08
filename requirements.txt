@@ -1,0 +1,7 @@
+requests
+python-dotenv
+flask
+apscheduler
+werkzeug==2.2.3
+supabase
+gunicorn
